@@ -119,18 +119,18 @@ function Page(){
                         </td>
                         <td>
                             <a
-                            href="/change-status-active/2"
-                            type="button"
-                            className="btn btn-round btn-success"
+                                href="/change-status-active/2"
+                                type="button"
+                                className="btn btn-round btn-success"
                             >
                             Active
                             </a>
                         </td>
                         <td width="10%">
                             <select
-                            name="select_change_attr"
-                            className="form-control"
-                            data-url="/change-level-value_new/2"
+                                name="select_change_attr"
+                                className="form-control"
+                                data-url="/change-level-value_new/2"
                             >
                             <option value="admin">Admin</option>
                             <option value="member" selected="selected">

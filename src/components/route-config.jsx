@@ -3,6 +3,7 @@ import Dashboard from "../pages/Dashboard";
 import Allpage from "../pages/Allpage";
 
 import NotfoundPage from "../pages/NotfoundPage";
+import ArtistPage from "../pages/ArtistPage";
 
 const routes = [
     {
@@ -12,6 +13,10 @@ const routes = [
     {
         path:       '/allpage',
         element:    <Allpage />
+    },
+    {
+        path:       '/artist',
+        element:    <ArtistPage />
     },
     {
         path:       '*',

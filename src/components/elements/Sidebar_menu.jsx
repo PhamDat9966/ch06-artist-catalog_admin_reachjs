@@ -5,8 +5,9 @@ import Menu_footer_buttons from './Menu_footer_buttons';
 import Sidebar_title from "./Sidebar_title";
 
 const navbars = [
-    {   to: '/',          end: true ,   name: 'Dashboard' , icon:  "fa fa-home"             },
+    {   to: '/',          end: true ,   name: 'Dashboard' , icon:   "fa fa-home"            },
     {   to: '/allpage',   end: true ,   name: 'Allpage'   , icon:   "fa fa fa-building-o"   },
+    {   to: '/artist',    end: true ,   name: 'Artist'   , icon:    "fa fa-music"           },
 ];
 
 function Sidebar_menu(){
