@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as configs from './../constands/Config';
 import axios from 'axios';
+import { BASE_URL } from './../constands/Config';
 
 const defaultState = {
 
@@ -14,10 +15,17 @@ const defaultState = {
     artistsLimit:   10,
 
     /* Chi tiết một ca sĩ */
+
     artist:         null,
     artistLoading:  false,
     artistError:    null,
     genresArtist:   [],
+    /* artist Status */
+    artistID:           null,
+    artistStatus:       null,
+    artistStatusLink:   null,
+
+    /* End Chi tiết một ca sĩ */
 
     /* Danh sách album của 1 nghệ sĩ */
     albumsArtist:  [],
@@ -64,6 +72,11 @@ const Store = create((set, get) => ({
     
     setBreadcrumb: (items) => set({ breadcrumb: items }),
 
+    // Artist status:
+    setArtistID: (id) => set({ artistID: id }),
+    setArtistStatus: (status) => set({ artistStatus: status }),
+    setArtistStatusLink: (link) => set({ artistStatusLink: link }),
+
     // Action AxiosStore: chuyển toàn bộ logic gọi API từ useTasks.jsx vào đây
     AxiosStore: async () => {
         set({ loading: true, error: null });
@@ -80,7 +93,7 @@ const Store = create((set, get) => ({
             offset:       (page - 1) * limit
         }
 
-        console.log("params:",params,"page:",page);
+        // console.log("params:",params,"page:",page);
 
         // chỉ thêm tham số tìm kiếm khi có từ khóa
         if (strSearch !== "" && strSearch !== null) {
@@ -96,7 +109,7 @@ const Store = create((set, get) => ({
         try {
             const res = await axios.get(url);
             const data = await res.data;
-            console.log("axiosStore:",data);
+            // console.log("axiosStore:",data);
 
             set({ dataStore: data });
             set({ loadingComplete:true});
@@ -155,6 +168,34 @@ const Store = create((set, get) => ({
         }
     },
 
+    
+    /* Lấy status cho artist */
+    AxiosArtistStatus: async () => {
+
+        const {artistID,artistStatus} = get();
+
+        const url = BASE_URL + 'artists/change-status-' + artistStatus + '/' + artistID;
+
+        try {
+            const res = await axios.get(url);
+            const json = res.data; // tương đương json trong bản fetch
+
+            console.log("artistStatusJson:",json);
+            return json;
+
+        } catch (err) {
+            const message = err.response
+                ? `${err.response.status}`   // server trả 4xx/5xx
+                : err.message;     
+                set({artistError: message});              // lỗi mạng, timeout...
+                console.log("err Massage:",message);
+            set({ artistError: message });
+        } finally {
+            set({ artistLoading: false });
+        }
+    },
+
+
     AxiosArtistAlbums: async (id) => {
         const { albumsPage, albumsLimit, limit, page } = get();
         set({ albumsLoading: true, albumsError: null });
@@ -206,6 +247,8 @@ const Store = create((set, get) => ({
             set({ albumLoading: false });
         }
     },
+
+
 
     reset: () => set(defaultState),     // Reset về trạng thái mặc định
 }));

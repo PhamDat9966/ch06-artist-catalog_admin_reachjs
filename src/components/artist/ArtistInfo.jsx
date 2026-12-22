@@ -1,12 +1,42 @@
+import { useState } from 'react';
 import { BASE_BACKEND_ARTIST_THUMB_URL } from '../../constands/Config';
+import zvn from '../../config/zvn';
+import {BASE_URL} from '../../constands/Config';
+
+import Store from '../../store/Store';
 
 function ArtistInfo(props){
-    // console.log("props:",props)
 
+    const [button, setButton] = useState({
+        status:    props.artist.status,
+        textName:  zvn.template.status[props.artist.status].name,
+        className: `btn btn-round status-ajax ${zvn.template.status[props.artist.status].class}`,
+    });
+
+    // console.log("button:",button);
+
+    const artistID         = Store((state) => state.artistID);
+    const artistStatus     = Store((state) => state.artistStatus);
+    const artistStatusLink = Store((state) => state.artistStatusLink);
+
+    // console.log("artistID,artistStatus:",artistID,'-',artistStatus);
+    // console.log("artistStatusLink:",artistStatusLink);
+
+    const setArtistID           = Store((state) => state.setArtistID);
+    const setArtistStatus       = Store((state) => state.setArtistStatus);
+    const setArtistStatusLink   = Store((state) => state.setArtistStatusLink);
+    
+    const AxiosArtistStatus = Store((state) => state.AxiosArtistStatus);
+
+    // console.log("props:",props)
     let order       = props.order;   
+    let id          = props.artist.id;
     let name        = props.artist.name;
     let genres      = '';
+    let status      = props.artist.status;    
     let GenresArray = props.artist.genres;
+
+    let controllerName = 'artist'; 
 
     genres = GenresArray.map((genre, index) => (
         <span className="label label-warning" style={{ marginRight: 5 }} key={genre.id}>
@@ -16,6 +46,49 @@ function ArtistInfo(props){
 
     let thumbArtist = BASE_BACKEND_ARTIST_THUMB_URL + props.artist.thumb;
     let thumbAlt    = props.artist.name;    
+
+    const showItemStatus = (controllerName,id,status) => {
+
+        let currentStatus   = button.status;
+        let className       = button.className;   // 'btn-success'
+        let textName        = button.textName;    // 'Kích hoạt'
+
+
+        return (
+            <>
+                <button
+                    id={`status-${id}`}
+                    // data-url={link}
+                    // data-class={`${className}`}
+                    className={`${className}`}
+                    onClick={handleChangeStatus}
+                >
+                    {textName}
+                </button>
+            </>
+        );
+    };
+
+    const handleChangeStatus = async () => {
+
+        setArtistID(props.artist.id);
+        setArtistStatus(button.status);
+
+        const ok = await AxiosArtistStatus();
+        if (ok) {
+            console.log("OK:",ok)
+            let statusOk      = ok.status;
+            let textNameOK    = ok.statusInfo.name;
+            let classNameOK   = ok.statusInfo.class;
+
+            setButton({
+                status:    statusOk,
+                textName:  textNameOK ,
+                className: classNameOK,
+            });
+            
+        }
+    };
 
     return (
         <>
@@ -42,14 +115,16 @@ function ArtistInfo(props){
                     </p>
                 </td>
                 <td>
-                    <button
+                    {/* <button
                         id="status-15"
                         data-url="http://artist-catalog.test/admin96/artist/change-status-active/15"
                         data-class="btn-success"
                         className="btn btn-round btn-success status-ajax"
+                        onClick={handleChangeStatus}
                     >
                         Kích hoạt
-                    </button>
+                    </button> */}
+                    {showItemStatus(controllerName,id,status)}
                 </td>
                 <td className="last">
                     <div className="zvn-box-btn-filter">
