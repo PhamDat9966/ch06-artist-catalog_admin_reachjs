@@ -52,6 +52,8 @@ const defaultState = {
     /* Breadcrumb */
     breadcrumb: [{ label: 'Home', to: '/' }],
 
+    /* zvn_notily*/
+    zvn_notily: null,
 };
 
 const Store = create((set, get) => ({
@@ -76,6 +78,9 @@ const Store = create((set, get) => ({
     setArtistID: (id) => set({ artistID: id }),
     setArtistStatus: (status) => set({ artistStatus: status }),
     setArtistStatusLink: (link) => set({ artistStatusLink: link }),
+
+    /*zvn_notily*/
+    setZvn_notily: (value) => set({ zvn_notily: value }),
 
     // Action AxiosStore: chuyển toàn bộ logic gọi API từ useTasks.jsx vào đây
     AxiosStore: async () => {
@@ -181,6 +186,32 @@ const Store = create((set, get) => ({
             const json = res.data; // tương đương json trong bản fetch
 
             console.log("artistStatusJson:",json);
+            return json;
+
+        } catch (err) {
+            const message = err.response
+                ? `${err.response.status}`   // server trả 4xx/5xx
+                : err.message;     
+                set({artistError: message});              // lỗi mạng, timeout...
+                console.log("err Massage:",message);
+            set({ artistError: message });
+        } finally {
+            set({ artistLoading: false });
+        }
+    },
+
+    AxiosArtistDelete: async (id) => {
+
+        console.log("AxiosArtistDelete:",id);
+
+        const url = BASE_URL + 'artists/delete' + '/' + id;
+
+        try {
+            const res = await axios.get(url);
+            const json = res.data; // tương đương json trong bản fetch
+
+            // console.log("artistDeleteJson:",json);
+            set({ zvn_notily: json.zvn_notily }); 
             return json;
 
         } catch (err) {

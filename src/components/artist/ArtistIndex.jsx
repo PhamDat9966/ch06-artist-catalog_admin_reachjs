@@ -21,7 +21,7 @@ function ArtistIndex(){
 
     if (artistList.length > 0) {
         xhtml = artistList.map((artist, index) => (
-            <ArtistInfo order={index + 1} artist={artist} key={artist.id} index={index}/>
+            <ArtistInfo key={artist.id} artist={artist} order={index + 1} />
         ));
     } else {
         xhtml = (

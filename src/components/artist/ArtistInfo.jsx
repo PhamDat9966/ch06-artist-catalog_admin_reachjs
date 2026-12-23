@@ -26,7 +26,9 @@ function ArtistInfo(props){
     const setArtistStatus       = Store((state) => state.setArtistStatus);
     const setArtistStatusLink   = Store((state) => state.setArtistStatusLink);
     
+    const AxiosStore        = Store((state) => state.AxiosStore);        //Gọi lại danh sách
     const AxiosArtistStatus = Store((state) => state.AxiosArtistStatus);
+    const AxiosArtistDelete = Store((state) => state.AxiosArtistDelete);
 
     // console.log("props:",props)
     let order       = props.order;   
@@ -90,6 +92,35 @@ function ArtistInfo(props){
         }
     };
 
+    const showItemDelete = (id) => {
+
+        return (
+            <>
+                <a
+                    type="button"
+                    className="btn btn-icon btn-danger btn-delete"
+                    data-toggle="tooltip"
+                    data-placement="top"
+                    data-original-title="Delete"
+                    onClick={() => handleDelete(id)}
+                >
+                    <i className="fa fa-trash" />
+                </a>
+            </>
+        );
+    };
+
+    const handleDelete = async (id) => {
+        const auth = window.confirm(`Bạn có chắc muốn xóa ca sĩ "${name}" không?`);
+        if (!auth) return;   // bấm Cancel thì dừng
+        const ok = await AxiosArtistDelete(id);
+        if(ok){
+            console.log(ok);
+            await AxiosStore();   // tải lại danh sách, view tự cập nhật
+        }
+    };
+
+
     return (
         <>
             <tr className="even pointer">
@@ -115,15 +146,6 @@ function ArtistInfo(props){
                     </p>
                 </td>
                 <td>
-                    {/* <button
-                        id="status-15"
-                        data-url="http://artist-catalog.test/admin96/artist/change-status-active/15"
-                        data-class="btn-success"
-                        className="btn btn-round btn-success status-ajax"
-                        onClick={handleChangeStatus}
-                    >
-                        Kích hoạt
-                    </button> */}
                     {showItemStatus(controllerName,id,status)}
                 </td>
                 <td className="last">
@@ -138,16 +160,7 @@ function ArtistInfo(props){
                     >
                         <i className="fa fa-pencil" />
                     </a>
-                    <a
-                        href="/delete/1"
-                        type="button"
-                        className="btn btn-icon btn-danger btn-delete"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        data-original-title="Delete"
-                    >
-                        <i className="fa fa-trash" />
-                    </a>
+                    {showItemDelete(id)}          
                     </div>
                 </td>
             </tr>
