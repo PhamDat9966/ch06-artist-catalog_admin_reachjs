@@ -1,0 +1,150 @@
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+
+// Dữ liệu của form (sau này lấy từ API)
+const GENRES = [
+    { id: 1, name: "Nhạc vàng" },
+    { id: 2, name: "Nhạc trữ tình" },
+    { id: 3, name: "Pop" },
+    { id: 4, name: "Rap/Hip-hop" },
+    { id: 5, name: "Nhạc lính" },
+    { id: 6, name: "Nhạc cổ điển" },
+    { id: 7, name: "Cải Lương - Vọng Cổ" },
+];
+
+const STATUSES = [
+    { value: "default", label: "Tất cả" },
+    { value: "active", label: "Kích hoạt" },
+    { value: "inactive", label: "Chưa kích hoạt" },
+];
+
+const INPUT_CLASS = "form-control col-md-6 col-xs-12";
+const CHECKBOX_STYLE = { marginRight: 20, fontWeight: "normal", cursor: "pointer" };
+
+// Khung chung cho mỗi dòng: nhãn bên trái, ô nhập bên phải
+function FormGroup({ label, htmlFor, children }) {
+    return (
+        <div className="form-group">
+            <label className="control-label col-md-3 col-sm-3 col-xs-12" htmlFor={htmlFor}>
+                {label}
+            </label>
+            <div className="col-md-6 col-sm-6 col-xs-12">{children}</div>
+        </div>
+    );
+}
+
+function FormArtist() {
+    
+    const { register, handleSubmit, watch } = useForm({
+        defaultValues: {
+            id: "",
+            name: "",
+            genre_ids: [],
+            status: "default",
+            thumb_current: "",
+        },
+    });
+
+    /* show ảnh ra giao diện */
+    const thumbFile = watch("thumb")?.[0];
+    const [preview, setPreview] = useState(""); 
+
+    useEffect(() => {
+        if (!thumbFile) {
+            setPreview("");
+            return;
+        }
+
+        const url = URL.createObjectURL(thumbFile);
+        setPreview(url);
+
+        return () => URL.revokeObjectURL(url); // giải phóng bộ nhớ khi đổi ảnh
+    }, [thumbFile]);
+    /* END show ảnh ra giao diện */
+
+    const onSubmit = (data) => {
+        console.log("onSubmit:", data);
+    };
+
+    return (
+        <div className="row">
+            <div className="col-md-12 col-sm-12 col-xs-12">
+                <div className="x_panel">
+                    <div className="x_title">
+                        <h2>Form</h2>
+                        <ul className="nav navbar-right panel_toolbox">
+                            <li className="pull-right">
+                                <a className="collapse-link">
+                                    <i className="fa fa-chevron-up" />
+                                </a>
+                            </li>
+                        </ul>
+                        <div className="clearfix" />
+                    </div>
+
+                    <div className="x_content">
+                        <form
+                            id="main-form"
+                            className="form-horizontal form-label-left"
+                            onSubmit={handleSubmit(onSubmit)}
+                        >
+                            <FormGroup label="Name" htmlFor="name">
+                                <input id="name" type="text" className={INPUT_CLASS} {...register("name")} />
+                            </FormGroup>
+
+                            <FormGroup label="Thể loại">
+                                <div style={{ padding: 20 }}>
+                                    {GENRES.map((genre) => (
+                                        <label key={genre.id} style={CHECKBOX_STYLE}>
+                                            <input type="checkbox" value={genre.id} {...register("genre_ids")} />{" "}
+                                            {genre.name}
+                                        </label>
+                                    ))}
+                                </div>
+                            </FormGroup>
+
+                            <FormGroup label="Status" htmlFor="status">
+                                <select id="status" className={INPUT_CLASS} {...register("status")}>
+                                    {STATUSES.map((status) => (
+                                        <option key={status.value} value={status.value}>
+                                            {status.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </FormGroup>
+
+                            {/* <FormGroup label="Hình ảnh" htmlFor="thumb">
+                                <input id="thumb" type="file" accept="image/*" className={INPUT_CLASS} {...register("thumb")} />
+                            </FormGroup> */}
+
+                            <FormGroup label="Hình ảnh" htmlFor="thumb">
+                                <input id="thumb" type="file" accept="image/*" className={INPUT_CLASS} {...register("thumb")} />
+
+                                {preview && (
+                                    <img
+                                        src={preview}
+                                        alt="Ảnh xem trước"
+                                        className="zvn-thumb"
+                                        style={{ display: "block", marginTop: 50, maxWidth: 200 }}
+                                    />
+                                )}
+                            </FormGroup>
+
+                            <div className="ln_solid" />
+
+                            <div className="form-group">
+                                <div className="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                                    <button type="submit" className="btn btn-success">
+                                        Save
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default FormArtist;

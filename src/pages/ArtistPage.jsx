@@ -19,35 +19,32 @@ function ArtistPage(){
 
     return (
         <>
-            <div className="right_col" role="main">
-
-                <X_title />
-                <div className="row">
-                    <div className="col-md-12 col-sm-12 col-xs-12">
-                        <Zvn_notily />
-                    </div>
+            <div className="row">
+                <div className="col-md-12 col-sm-12 col-xs-12">
+                    <Zvn_notily />
                 </div>
-
-                <div className="row">
-                    <div className="col-md-12 col-sm-12 col-xs-12">
-                        <Box_filter />
-                    </div>
-                </div>
-                {/*box-lists*/}
-                <div className="row">
-                    <div className="col-md-12 col-sm-12 col-xs-12"> 
-                        <ArtistIndex />
-                    </div>
-                </div>
-                {/*end-box-lists*/}
-                {/*box-pagination*/}
-                <div className="row">
-                    <div className="col-md-12 col-sm-12 col-xs-12">
-                        <Pagination />
-                    </div>
-                </div>
-                {/*end-box-pagination*/}
             </div>
+
+            <div className="row">
+                <div className="col-md-12 col-sm-12 col-xs-12">
+                    <Box_filter />
+                </div>
+            </div>
+            {/*box-lists*/}
+            <div className="row">
+                <div className="col-md-12 col-sm-12 col-xs-12"> 
+                    <ArtistIndex />
+                </div>
+            </div>
+            {/*end-box-lists*/}
+            {/*box-pagination*/}
+            <div className="row">
+                <div className="col-md-12 col-sm-12 col-xs-12">
+                    <Pagination />
+                </div>
+            </div>
+            {/*end-box-pagination*/}
+
         </>
     )
 

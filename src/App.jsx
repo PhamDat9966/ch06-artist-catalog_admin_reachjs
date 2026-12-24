@@ -23,16 +23,19 @@ function App() {
             <div className="main_container">
                 <div className="col-md-3 left_col">
                     <Sidebar_menu />
-                    </div>
-                    {/* top navigation */}
-                    <Top_nav />
-                    {/* /top navigation */}
-                    {/* page content */}
+                </div>
+                {/* top navigation */}
+                <Top_nav />
+                {/* /top navigation */}
+                {/* page content */}
+                <div className="right_col" role="main">
+                    <X_title />
                     <AppRoutes />
-                    {/* /page content */}
-                    {/* footer */}
-                        <Footer />
-                    {/* /footer */}
+                </div>    
+                {/* /page content */}
+                {/* footer */}
+                    <Footer />
+                {/* /footer */}
             </div>
         </div>
     </BrowserRouter>
