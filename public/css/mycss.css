@@ -22,6 +22,10 @@ img.zvn-media-100 {
     padding-bottom: 20px;
 }
 
+.page-header.zvn-page-header-no-top {
+    padding-bottom: 40px;
+}
+
 .zvn-page-header-title h3 {
     margin: 0;
 }

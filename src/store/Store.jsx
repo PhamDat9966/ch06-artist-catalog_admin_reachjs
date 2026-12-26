@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import * as configs from './../constands/Config';
 import axios from 'axios';
-import { BASE_URL } from './../constands/Config';
+import { BASE_URL_API } from './../constands/Config';
+import { Controller } from 'react-hook-form';
 
 const defaultState = {
+    controllerName : null,
 
     /* Các trạng thái kết nối - lấy csdl từ backend */
     dataStore:          null,
@@ -84,10 +86,14 @@ const Store = create((set, get) => ({
 
     // Action AxiosStore: chuyển toàn bộ logic gọi API từ useTasks.jsx vào đây
     AxiosStore: async () => {
-        set({ loading: true, error: null });
+        set({ controllerName: null , loading: true, error: null });
+
+        // loading:            false,
+        // error:              null,
+        // loadingComplete:    false,
 
         // get() luôn trả về state MỚI NHẤT tại thời điểm gọi, kể cả sau await
-        const { strSearch, searchField, page, limit, artistsPage, artistsLimit } = get();
+        const {error, loadingComplete, strSearch, searchField, page, limit, artistsPage, artistsLimit } = get();
 
         /* chuyển artistsLimit,artistsPage cho giá trị mặc định của pagination là limit và page  */
         // set({limit:artistsLimit});
@@ -109,13 +115,13 @@ const Store = create((set, get) => ({
         //Chuyển params thành chuỗi yêu cầu queryString để đặt phía sau url:
         const queryString = new URLSearchParams(params).toString();
 
-        const url = configs.BASE_URL + `artists` + `?`+ `${queryString}`;
+        const url = configs.BASE_URL_API + `artists` + `?`+ `${queryString}`;
 
         try {
             const res = await axios.get(url);
             const data = await res.data;
             // console.log("axiosStore:",data);
-
+            set({controllerName: data.controllerName});
             set({ dataStore: data });
             set({ loadingComplete:true});
         } catch (err) {
@@ -129,7 +135,7 @@ const Store = create((set, get) => ({
     fetchArtist: async (id) => {
 
         set({ artist: null, artistLoading: true, artistError: null, loadingComplete: false });
-        const url = configs.BASE_URL + `artists/${id}`;
+        const url = configs.BASE_URL_API + `artists/${id}`;
 
         try {
             const res = await fetch(url);
@@ -150,7 +156,7 @@ const Store = create((set, get) => ({
     /* Lấy MỘT ca sĩ theo id với Axios (id truyền từ component) */
     AxiosArtist: async (id) => {
         set({ artist: null, artistLoading: true, artistError: null, loadingComplete: false });
-        const url = configs.BASE_URL + `artists/${id}`;
+        const url = configs.BASE_URL_API + `artists/${id}`;
 
         try {
             const res = await axios.get(url);
@@ -179,7 +185,7 @@ const Store = create((set, get) => ({
 
         const {artistID,artistStatus} = get();
 
-        const url = BASE_URL + 'artists/change-status-' + artistStatus + '/' + artistID;
+        const url = BASE_URL_API + 'artists/change-status-' + artistStatus + '/' + artistID;
 
         try {
             const res = await axios.get(url);
@@ -204,7 +210,7 @@ const Store = create((set, get) => ({
 
         console.log("AxiosArtistDelete:",id);
 
-        const url = BASE_URL + 'artists/delete' + '/' + id;
+        const url = BASE_URL_API + 'artists/delete' + '/' + id;
 
         try {
             const res = await axios.get(url);
@@ -227,6 +233,20 @@ const Store = create((set, get) => ({
     },
 
 
+    AxiosArtistSave: async (formData, id) => {
+        const url = BASE_URL_API + (id ? `save/${id}` : 'save');
+
+        try {
+            const res = await axios.post(url, formData); // axios tự đặt Content-Type
+            set({ zvn_notily: res.data.zvn_notily });
+            return res.data;
+        } catch (err) {
+            // 422: lỗi validate, Laravel trả về { message, errors }
+            console.log("Save lỗi:", err.response?.status, err.response?.data ?? err.message);
+            throw err;
+        }
+    },
+
     AxiosArtistAlbums: async (id) => {
         const { albumsPage, albumsLimit, limit, page } = get();
         set({ albumsLoading: true, albumsError: null });
@@ -235,7 +255,7 @@ const Store = create((set, get) => ({
         // set({page:albumsPage})
 
         try {
-            const res = await axios.get(configs.BASE_URL + `artists/${id}/albums`, {
+            const res = await axios.get(configs.BASE_URL_API + `artists/${id}/albums`, {
                 params: {
                     limit:  albumsLimit,
                     offset: (albumsPage - 1) * albumsLimit,
@@ -260,7 +280,7 @@ const Store = create((set, get) => ({
     fetchAlbum: async (id) => {
         set({ artist: null, artistLoading: true, artistError: null, loadingComplete: false});
 
-        const url = configs.BASE_URL + `album/${id}`;
+        const url = configs.BASE_URL_API + `album/${id}`;
 
         try {
             const res = await fetch(url);

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import Store from "../../store/Store";
+import Page_header from "../templates/Page_header";
 
 // Dữ liệu của form (sau này lấy từ API)
 const GENRES = [
@@ -34,6 +36,8 @@ function FormGroup({ label, htmlFor, children }) {
 }
 
 function FormArtist() {
+
+    const AxiosArtistSave = Store((state) => state.AxiosArtistSave);
     
     const { register, handleSubmit, watch } = useForm({
         defaultValues: {
@@ -62,13 +66,35 @@ function FormArtist() {
     }, [thumbFile]);
     /* END show ảnh ra giao diện */
 
-    const onSubmit = (data) => {
+    const onSubmit = async(data) => {
         console.log("onSubmit:", data);
+
+        const formData = new FormData();
+
+        formData.append("id", data.id);
+        formData.append("name", data.name);
+        formData.append("status", data.status);
+        formData.append("thumb_current", data.thumb_current);
+        if (data.id) formData.append("id", data.id);
+
+        data.genre_ids.forEach((id) => formData.append("genre_ids[]", id));
+
+        if (data.thumb?.[0]) formData.append("thumb", data.thumb[0]); //React đóng gói file với tên trường là thumb: toàn bộ nội dung ảnh, không phải đường dẫn
+
+        try {
+            const result = await AxiosArtistSave(formData, data.id);
+            console.log("Kết quả:", result);
+            alert("Lưu thành công!");
+        } catch (err) {
+            alert(err.response?.data?.message ?? err.message);
+        }
     };
 
     return (
+        <>
         <div className="row">
             <div className="col-md-12 col-sm-12 col-xs-12">
+                <Page_header pageIndex={false} />
                 <div className="x_panel">
                     <div className="x_title">
                         <h2>Form</h2>
@@ -144,6 +170,7 @@ function FormArtist() {
                 </div>
             </div>
         </div>
+    </>
     );
 }
 

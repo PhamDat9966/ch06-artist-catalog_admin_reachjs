@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BASE_BACKEND_ARTIST_THUMB_URL } from '../../constands/Config';
 import zvn from '../../config/zvn';
-import {BASE_URL} from '../../constands/Config';
+// import {BASE_URL_API} from '../../constands/Config';
 
 import Store from '../../store/Store';
 
@@ -18,9 +18,6 @@ function ArtistInfo(props){
     const artistID         = Store((state) => state.artistID);
     const artistStatus     = Store((state) => state.artistStatus);
     const artistStatusLink = Store((state) => state.artistStatusLink);
-
-    // console.log("artistID,artistStatus:",artistID,'-',artistStatus);
-    // console.log("artistStatusLink:",artistStatusLink);
 
     const setArtistID           = Store((state) => state.setArtistID);
     const setArtistStatus       = Store((state) => state.setArtistStatus);

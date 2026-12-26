@@ -6,7 +6,7 @@ import Top_nav from './components/elements/top_nav'
 import Footer from './components/elements/Footer'
 import Pagination from './components/elements/Pagination'
 
-import X_title from './components/templates/X_title'
+import Page_header from './components/templates/Page_header'
 
 // import Box_filter from './components/Box_filter'
 import Box_filter from './components/Box_filter'
@@ -29,7 +29,7 @@ function App() {
                 {/* /top navigation */}
                 {/* page content */}
                 <div className="right_col" role="main">
-                    <X_title />
+                    {/* <Page_header /> */}
                     <AppRoutes />
                 </div>    
                 {/* /page content */}
