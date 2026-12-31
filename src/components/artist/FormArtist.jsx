@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useParams,useNavigate } from 'react-router-dom';
+
 import Store from "../../store/Store";
 import Page_header from "../templates/Page_header";
 
@@ -37,9 +39,14 @@ function FormGroup({ label, htmlFor, children }) {
 
 function FormArtist() {
 
-    const AxiosArtistSave = Store((state) => state.AxiosArtistSave);
+    const artist = Store((state) => state.artist); /* Thông tin ca sĩ trong store */
+
+    const AxiosArtistSave   = Store((state) => state.AxiosArtistSave);
+    const AxiosArtist       = Store((state) => state.AxiosArtist);    /* Hàm gọi đến Laravel để lấy thông tin ca sĩ */
+
+    const navigate = useNavigate(); // Di truyển ra ngoài danh sách
     
-    const { register, handleSubmit, watch } = useForm({
+    const { register, handleSubmit, watch, reset  } = useForm({
         defaultValues: {
             id: "",
             name: "",
@@ -48,6 +55,32 @@ function FormArtist() {
             thumb_current: "",
         },
     });
+
+    const { id } = useParams();      // "25" (chuỗi), hoặc undefined khi thêm mới
+    const isEdit = Boolean(id);
+
+    let Artist = [];
+
+    // Gọi API khi id thay đổi
+    useEffect(() => {
+        if (id) AxiosArtist(id);
+        else reset(defaultValues);
+    }, [id, AxiosArtist, reset]);
+
+    // console.log('AxiosArtist:',AxiosArtist);
+
+    // Có dữ liệu thì đổ vào form
+    useEffect(() => {
+        if (!id || String(artist?.id) !== id) return;
+
+        reset({
+            id:            artist.id,
+            name:          artist.name,
+            genre_ids:     (artist.genres ?? []).map((g) => String(g.id)),
+            status:        artist.status ?? "default",
+            thumb_current: artist.thumb ?? "",
+        });
+    }, [artist, id, reset]);
 
     /* show ảnh ra giao diện */
     const thumbFile = watch("thumb")?.[0];
@@ -85,6 +118,7 @@ function FormArtist() {
             const result = await AxiosArtistSave(formData, data.id);
             console.log("Kết quả:", result);
             alert("Lưu thành công!");
+            navigate('/artist');   // chuyển về danh sách, không tải lại trang
         } catch (err) {
             alert(err.response?.data?.message ?? err.message);
         }
@@ -146,10 +180,10 @@ function FormArtist() {
                             <FormGroup label="Hình ảnh" htmlFor="thumb">
                                 <input id="thumb" type="file" accept="image/*" className={INPUT_CLASS} {...register("thumb")} />
 
-                                {preview && (
+                                {(preview || (isEdit && String(artist?.id) === id && artist.thumb)) && (
                                     <img
-                                        src={preview}
-                                        alt="Ảnh xem trước"
+                                        src={preview || artist.thumb}
+                                        alt="Ảnh ca sĩ"
                                         className="zvn-thumb"
                                         style={{ display: "block", marginTop: 50, maxWidth: 200 }}
                                     />

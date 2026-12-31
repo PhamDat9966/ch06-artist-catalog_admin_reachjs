@@ -24,6 +24,10 @@ const routes = [
         element:    <FormArtist />
     },
     {
+        path:       '/artist/form/:id',
+        element:    <FormArtist />
+    },
+    {
         path:       '*',
         element:    <NotfoundPage />
     },

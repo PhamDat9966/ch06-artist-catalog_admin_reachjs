@@ -162,8 +162,9 @@ const Store = create((set, get) => ({
             const res = await axios.get(url);
             const json = res.data; // tương đương json trong bản fetch
 
+            // console.log("AxiosArtist:",json)
+            
             set({ artist: json.data ?? json });
-            // set({ albumsArtis: json.data.albums ?? json });
             set({ loadingComplete: true });
             set({ genresArtist: json.data.genres });
 

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
 import { BASE_BACKEND_ARTIST_THUMB_URL } from '../../constands/Config';
 import zvn from '../../config/zvn';
-// import {BASE_URL_API} from '../../constands/Config';
+import {BASE_URL ,BASE_URL_API} from '../../constands/Config';
 
 import Store from '../../store/Store';
 
@@ -27,6 +29,7 @@ function ArtistInfo(props){
     const AxiosArtistStatus = Store((state) => state.AxiosArtistStatus);
     const AxiosArtistDelete = Store((state) => state.AxiosArtistDelete);
 
+
     // console.log("props:",props)
     let order       = props.order;   
     let id          = props.artist.id;
@@ -35,7 +38,10 @@ function ArtistInfo(props){
     let status      = props.artist.status;    
     let GenresArray = props.artist.genres;
 
-    let controllerName = 'artist'; 
+    // let controllerName = 'artist'; 
+
+    const controllerName    = Store((state) => state.controllerName);
+
 
     genres = GenresArray.map((genre, index) => (
         <span className="label label-warning" style={{ marginRight: 5 }} key={genre.id}>
@@ -45,6 +51,16 @@ function ArtistInfo(props){
 
     let thumbArtist = BASE_BACKEND_ARTIST_THUMB_URL + props.artist.thumb;
     let thumbAlt    = props.artist.name;    
+
+    const showButtonEdit = (controllerName, id) => {
+        const routeForm = `${BASE_URL}${controllerName}/form/${id}`;
+
+        return (
+            <Link to={routeForm} className="btn btn-icon btn-success" title="Edit">
+                <i className="fa fa-pencil" />
+            </Link>
+        );
+    };
 
     const showItemStatus = (controllerName,id,status) => {
 
@@ -118,6 +134,7 @@ function ArtistInfo(props){
     };
 
 
+
     return (
         <>
             <tr className="even pointer">
@@ -147,16 +164,7 @@ function ArtistInfo(props){
                 </td>
                 <td className="last">
                     <div className="zvn-box-btn-filter">
-                    <a
-                        href="/form/1"
-                        type="button"
-                        className="btn btn-icon btn-success"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        data-original-title="Edit"
-                    >
-                        <i className="fa fa-pencil" />
-                    </a>
+                    {showButtonEdit(controllerName,id)}
                     {showItemDelete(id)}          
                     </div>
                 </td>
